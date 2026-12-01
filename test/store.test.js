@@ -125,3 +125,24 @@ describe('persistence config', () => {
 		expect(storeConfig.persist.pick).toEqual([ 'a', 'b' ]);
 	});
 });
+
+describe('persisted user data', () => {
+	const storage = () => {
+		const items = new Map([ [ 'k_user', '{}' ], [ 'k_news', '{}' ], [ 'k', '{}' ] ]);
+		return { items, removeItem: (key) => items.delete(key) };
+	};
+
+	it('removes the user and news state an earlier version persisted', () => {
+		const persisted = storage();
+		new TestStore()._clearPersisted(BaseStore.PersistanceTypePersist, { persist: { key: 'k', storage: persisted } }, BaseStore.PersistRemoved);
+
+		expect([ ...persisted.items.keys() ]).toEqual([ 'k' ]);
+	});
+
+	it('leaves storage alone for another persistence engine', () => {
+		const persisted = storage();
+		new TestStore()._clearPersisted(BaseStore.PersistanceTypeOverride, { override: { key: 'k', storage: persisted } }, BaseStore.PersistRemoved);
+
+		expect(persisted.items.size).toBe(3);
+	});
+});
