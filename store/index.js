@@ -85,6 +85,9 @@ class BaseStore {
 					storeFuncModules.push(options.initModule('news', news, options.actionDispatcher, options.actionGetters, storeConfig.persist, pluginPersistType, options.pluginPersistSetup, options.pluginPersistSetupOverride, options.pinia));
 					storeFuncModules.push(options.initModule('user', user, options.actionDispatcher, options.actionGetters, storeConfig.persist, pluginPersistType, options.pluginPersistSetup, options.pluginPersistSetupOverride, options.pinia));
 
+					if (options.clearPersisted)
+						options.clearPersisted(pluginPersistType, options.pluginPersistConfig, BaseStore.PersistRemoved);
+
 					const modules = options.initModules(options.addModule);
 					for(const module of modules)
 						storeFuncModules.push(options.initModule(module.key, module.storeConfig, options.actionDispatcher, options.actionGetters, storeConfig.persist, pluginPersistType, options.pluginPersistSetup, options.pluginPersistSetupOverride, options.pinia));
@@ -97,6 +100,7 @@ class BaseStore {
 				actionDispatcher: this.actionDispatcher,
 				actionGetters: this.actionGetters,
 				addModule: this._addModule,
+				clearPersisted: this._clearPersisted,
 				initModule: this._initModule,
 				initModules: this._initModules,
 				// logger: logger,
@@ -112,6 +116,25 @@ class BaseStore {
 
 	_addModule(key, storeConfig) {
 		return { key: key, storeConfig: storeConfig };
+	}
+
+	_clearPersisted(pluginPersistType, pluginPersistConfig, keys) {
+		if (pluginPersistType !== BaseStore.PersistanceTypePersist)
+			return;
+		const config = pluginPersistConfig ? pluginPersistConfig[pluginPersistType] : null;
+		if (!config || (typeof config.key !== 'string') || String.isNullOrEmpty(config.key))
+			return;
+		const storage = config.storage ?? ((typeof localStorage !== 'undefined') ? localStorage : null);
+		if (!storage || (typeof storage.removeItem !== 'function'))
+			return;
+		for (const key of keys) {
+			try {
+				storage.removeItem(`${config.key}_${key}`);
+			}
+			catch {
+				continue;
+			}
+		}
 	}
 
 	// _addModule(key, storeConfig, actionDispatcher, actionGetters, pluginPersistConfig, pluginPersistType, pluginPersistSetup, pluginPersistSetupOverride, pinia, logger) {
@@ -255,7 +278,7 @@ class BaseStore {
 
 					const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_UTILITY);
 					const response = await service.openSource(correlationId);
-					this.$logger.debug('store', 'requestOpenSource', 'response', response, correlationId);
+					this.$logger.debug('store', 'requestOpenSource', 'response', Response.hasSucceeded(response), correlationId);
 					const openSource = response.results ? response.results : null;
 					if (Response.hasFailed(response))
 						return response;
@@ -265,7 +288,7 @@ class BaseStore {
 				async requestPlans(correlationId) {
 					const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_PLANS);
 					const response = await service.plans(correlationId);
-					this.$logger.debug('store', 'requestPlans', 'response', response, correlationId);
+					this.$logger.debug('store', 'requestPlans', 'response', Response.hasSucceeded(response), correlationId);
 					const plans = response.results ? response.results.data : [];
 					if (Response.hasFailed(response))
 						return response;
@@ -279,16 +302,12 @@ class BaseStore {
 					await this.setVersion(correlationId, version);
 				},
 				async setOpenSource(correlationId, openSource) {
-					this.$logger.debug('store', 'setOpenSource', 'openSource.a', openSource, correlationId);
-					this.$logger.debug('store', 'setOpenSource', 'openSource.b', this.openSource, correlationId);
+					this.$logger.debug('store', 'setOpenSource', 'count', Array.isArray(openSource) ? openSource.length : null, correlationId);
 					this.openSource = openSource;
-					this.$logger.debug('store', 'setOpenSource', 'openSource.c', this.openSource, correlationId);
 				},
 				async setPlans(correlationId, plans) {
-					this.$logger.debug('store', 'setPlans', 'plans.a', plans, correlationId);
-					this.$logger.debug('store', 'setPlans', 'plans.b', this.plans, correlationId);
+					this.$logger.debug('store', 'setPlans', 'ids', Array.isArray(plans) ? plans.map(plan => plan ? plan.id : null) : null, correlationId);
 					this.plans = plans;
-					this.$logger.debug('store', 'setPlans', 'plans.c', this.plans, correlationId);
 				},
 				async setVersion(correlationId, version) {
 					if (!version)
@@ -325,6 +344,8 @@ class BaseStore {
 			}
 		};
 	}
+
+	static PersistRemoved = [ 'news', 'user' ];
 
 	static PersistanceTypeOverride = 'override';
 	static PersistanceTypePersist = 'persist';

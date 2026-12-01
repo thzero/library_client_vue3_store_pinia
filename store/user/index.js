@@ -6,12 +6,6 @@ import LibraryClientVueUtility from '@thzero/library_client_vue3/utility';
 import Response from '@thzero/library_common/response';
 
 const store = {
-	pluginPersistPaths: {
-		persist: [
-			'settings',
-			'user'
-		]
-	},
 	state: () => ({
 		authCompleted: false,
 		claims: null,
@@ -26,7 +20,7 @@ const store = {
 		async refreshUserSettings(correlationId) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_USER);
 			const response = await service.refreshSettings(correlationId, this.user);
-			this.$logger.debug('store.user', 'refreshUserSettings', 'response', response);
+			this.$logger.debug('store.user', 'refreshUserSettings', 'response', Response.hasSucceeded(response), correlationId);
 			// setUser(correlationId, user): without the correlationId the user was
 			// set to undefined
 			if (Response.hasSucceeded(response) && response.results)
@@ -64,7 +58,7 @@ const store = {
 			settings = LibraryClientVueUtility.settings().mergeUser(correlationId, settings);
 			if (this.isLoggedIn) {
 				const response = await service.updateSettings(correlationId, this.user, settings);
-				this.$logger.debug('store.user', 'setUserSettings', 'response', response);
+				this.$logger.debug('store.user', 'setUserSettings', 'response', Response.hasSucceeded(response), correlationId);
 				if (Response.hasSucceeded(response) && response.results) {
 					// this.settings = response.results.settings;
 					// delete response.results.settings;
