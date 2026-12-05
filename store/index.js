@@ -16,6 +16,8 @@ import NotImplementedError from '@thzero/library_common/errors/notImplemented';
 import news from './news';
 import user from './user';
 
+const versionFetched = new Set();
+
 class BaseStore {
 	async initialize() {
 		this.pinia = createPinia();
@@ -297,9 +299,14 @@ class BaseStore {
 					return Response.success(correlationId, plans);
 				},
 				async requestVersion(correlationId) {
+					if (versionFetched.has(this.$id) && this.version && Object.keys(this.version).length > 0)
+						return this.version;
+
 					const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_VERSION);
 					const version = await service.version(correlationId);
 					await this.setVersion(correlationId, version);
+					versionFetched.add(this.$id);
+					return this.version;
 				},
 				async setOpenSource(correlationId, openSource) {
 					this.$logger.debug('store', 'setOpenSource', 'count', Array.isArray(openSource) ? openSource.length : null, correlationId);
@@ -336,7 +343,7 @@ class BaseStore {
 					return await LibraryClientUtility.$store.requestPlans(correlationId);
 				},
 				async requestVersion(correlationId) {
-					await LibraryClientUtility.$store.requestVersion(correlationId);
+					return await LibraryClientUtility.$store.requestVersion(correlationId);
 				},
 				async initialize(correlationId) {
 					await LibraryClientUtility.$store.initialize(correlationId);
