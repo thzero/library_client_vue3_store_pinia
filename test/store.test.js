@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+import LibraryClientConstants from '@thzero/library_client/constants';
+import LibraryClientUtility from '@thzero/library_client/utility/index';
 
 import BaseStore from '../store/index';
 import adminNews from '../store/admin/news/index';
@@ -81,6 +84,65 @@ describe('main store', () => {
 		// the plans went in the correlationId slot
 		expect(response.correlationId).toBe('cid');
 		expect(response.results).toEqual([ { id: 'p1' } ]);
+	});
+
+	it('requestVersion fetches over a version kept from an earlier visit', async () => {
+		const version = vi.fn(async () => ({ client: { major: 2 } }));
+		const injector = LibraryClientUtility.$injector;
+		LibraryClientUtility.$injector = { getService: (key) => (key === LibraryClientConstants.InjectorKeys.SERVICE_VERSION ? { version } : injector.getService(key)) };
+		try {
+			store.version = { client: { major: 1 } };
+
+			expect(await dispatcher.requestVersion('cid')).toEqual({ client: { major: 2 } });
+			expect(version).toHaveBeenCalledTimes(1);
+		}
+		finally {
+			LibraryClientUtility.$injector = injector;
+		}
+	});
+
+	it('requestVersion fetches the version once and then returns the cached one', async () => {
+		const version = vi.fn(async () => ({ client: { major: 1 } }));
+		const injector = LibraryClientUtility.$injector;
+		LibraryClientUtility.$injector = { getService: (key) => (key === LibraryClientConstants.InjectorKeys.SERVICE_VERSION ? { version } : injector.getService(key)) };
+		try {
+			store.version = null;
+
+			expect(await dispatcher.requestVersion('cid')).toEqual({ client: { major: 1 } });
+			expect(await dispatcher.requestVersion('cid')).toEqual({ client: { major: 1 } });
+
+			expect(version).toHaveBeenCalledTimes(1);
+			expect(store.version).toEqual({ client: { major: 1 } });
+		}
+		finally {
+			LibraryClientUtility.$injector = injector;
+		}
+	});
+});
+
+describe('admin debug logs', () => {
+	it('log ids and counts, not the admin payloads', async () => {
+		const users = vi.spyOn(store.adminUsers.$logger, 'debug');
+		const news = vi.spyOn(store.adminNews.$logger, 'debug');
+		try {
+			await dispatcher.adminUsers.searchAdminUsers('cid', {});
+			await dispatcher.adminUsers.updateAdminUser('cid', { id: 'u2', name: 'private name' });
+			await dispatcher.adminUsers.deleteAdminUser('cid', 'u2');
+			await dispatcher.adminNews.searchAdminNews('cid', {});
+			await dispatcher.adminNews.createAdminNews('cid', { title: 'private title' });
+			await dispatcher.adminNews.updateAdminNews('cid', { id: 'n1', title: 'private title' });
+			await dispatcher.adminNews.deleteAdminNews('cid', 'n1');
+
+			const logged = [ ...users.mock.calls, ...news.mock.calls ];
+			expect(logged.length).toBeGreaterThan(0);
+			for (const call of logged)
+				expect(call.every(arg => arg === null || typeof arg !== 'object')).toBe(true);
+			expect(JSON.stringify(logged)).not.toContain('private');
+		}
+		finally {
+			users.mockRestore();
+			news.mockRestore();
+		}
 	});
 });
 

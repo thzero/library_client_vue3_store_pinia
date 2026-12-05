@@ -16,20 +16,19 @@ const store = {
 		async createAdminNews(correlationId, item) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_ADMIN_NEWS);
 			const response = await service.create(correlationId, item);
-			this.$logger.debug('store.admin.news', 'createAdminNews', 'response', response, correlationId);
+			this.$logger.debug('store.admin.news', 'createAdminNews', 'success', Response.hasSucceeded(response), correlationId);
 			if (Response.hasSucceeded(response) && response.results) {
-				this.$logger.debug('store.admin.news', 'createAdminNews', 'items.a', response.results, correlationId);
-				this.$logger.debug('store.admin.news', 'createAdminNews', 'items.b', this.news, correlationId);
+				this.$logger.debug('store.admin.news', 'createAdminNews', 'id', response.results.id, correlationId);
 				// the list is null until the first search
 				this.news = LibraryCommonUtility.updateArrayByObject(this.news ?? [], response.results);
-				this.$logger.debug('store.admin.news', 'createAdminNews', 'items.c', this.news, correlationId);
+				this.$logger.debug('store.admin.news', 'createAdminNews', 'count', this.news.length, correlationId);
 			}
 			return response;
 		},
 		async deleteAdminNews(correlationId, id) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_ADMIN_NEWS);
 			const response = await service.delete(correlationId, id);
-			this.$logger.debug('store.admin.news', 'deleteAdminNews', 'response', response, correlationId);
+			this.$logger.debug('store.admin.news', 'deleteAdminNews', 'success', Response.hasSucceeded(response), correlationId);
 			if (Response.hasSucceeded(response)) {
 				// deleteArrayById removes in place and returns nothing; assigning its
 				// result is what emptied the list
@@ -42,22 +41,19 @@ const store = {
 		async searchAdminNews(correlationId, params) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_ADMIN_NEWS);
 			const response = await service.search(correlationId, params);
-			this.$logger.debug('store.admin.news', 'searchAdminNews', 'response', response, correlationId);
+			this.$logger.debug('store.admin.news', 'searchAdminNews', 'success', Response.hasSucceeded(response), correlationId);
 			const list = response.success && response.results ? response.results.data : null;
-			this.$logger.debug('store.admin.news', 'searchAdminNews', 'list.a', list, correlationId);
-			this.$logger.debug('store.admin.news', 'searchAdminNews', 'list.b', this.news, correlationId);
+			this.$logger.debug('store.admin.news', 'searchAdminNews', 'count', Array.isArray(list) ? list.length : null, correlationId);
 			this.news = list;
-			this.$logger.debug('store.admin.news', 'searchAdminNews', 'list.c', this.news, correlationId);
 		},
 		async updateAdminNews(correlationId, item) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_ADMIN_NEWS);
 			const response = await service.update(correlationId, item);
-			this.$logger.debug('store.admin.news', 'updateAdminNews', 'response', response, correlationId);
+			this.$logger.debug('store.admin.news', 'updateAdminNews', 'success', Response.hasSucceeded(response), correlationId);
 			if (Response.hasSucceeded(response) && response.results) {
-				this.$logger.debug('store.admin.news', 'updateAdminNews', 'items.a', response.results, correlationId);
-				this.$logger.debug('store.admin.news', 'updateAdminNews', 'items.b', this.news, correlationId);
+				this.$logger.debug('store.admin.news', 'updateAdminNews', 'id', response.results.id, correlationId);
 				this.news = LibraryCommonUtility.updateArrayByObject(this.news ?? [], response.results);
-				this.$logger.debug('store.admin.news', 'updateAdminNews', 'items.c', this.news, correlationId);
+				this.$logger.debug('store.admin.news', 'updateAdminNews', 'count', this.news.length, correlationId);
 			}
 			return response;
 		}

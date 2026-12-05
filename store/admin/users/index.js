@@ -16,7 +16,7 @@ const store = {
 		async deleteAdminUser(correlationId, id) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_ADMIN_USERS);
 			const response = await service.delete(correlationId, id);
-			this.$logger.debug('store.admin.users', 'deleteAdminUser', 'response', response, correlationId);
+			this.$logger.debug('store.admin.users', 'deleteAdminUser', 'success', Response.hasSucceeded(response), correlationId);
 			// deleteArrayById removes in place and returns nothing; assigning its
 			// result is what emptied the list
 			if (Response.hasSucceeded(response))
@@ -26,26 +26,23 @@ const store = {
 		async searchAdminUsers(correlationId, params) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_ADMIN_USERS);
 			const response = await service.search(correlationId, params);
-			this.$logger.debug('store.admin.users', 'searchAdminUsers', 'response', response, correlationId);
+			this.$logger.debug('store.admin.users', 'searchAdminUsers', 'success', Response.hasSucceeded(response), correlationId);
 			if (Response.hasSucceeded(response)) {
 				const list = response.success && response.results ? response.results.data : null;
-				this.$logger.debug('store.admin.users', 'searchAdminUsers', 'list.a', list, correlationId);
-				this.$logger.debug('store.admin.users', 'searchAdminUsers', 'list.b', this.users, correlationId);
+				this.$logger.debug('store.admin.users', 'searchAdminUsers', 'count', Array.isArray(list) ? list.length : null, correlationId);
 				this.users = list;
-				this.$logger.debug('store.admin.users', 'searchAdminUsers', 'list.c', this.users, correlationId);
 			}
 		},
 		async updateAdminUser(correlationId, item) {
 			const service = LibraryClientUtility.$injector.getService(LibraryClientConstants.InjectorKeys.SERVICE_ADMIN_USERS);
 			const response = await service.update(correlationId, item);
-			this.$logger.debug('store.admin.users', 'updateAdminUser', 'response', response, correlationId);
+			this.$logger.debug('store.admin.users', 'updateAdminUser', 'success', Response.hasSucceeded(response), correlationId);
 			if (Response.hasSucceeded(response) && response.results) {
-				this.$logger.debug('store.admin.users', 'updateAdminUser', 'items.a', response.results, correlationId);
-				this.$logger.debug('store.admin.users', 'updateAdminUser', 'items.b', this.users, correlationId);
+				this.$logger.debug('store.admin.users', 'updateAdminUser', 'id', response.results.id, correlationId);
 				// updateArrayById takes (array, id, object); called with two arguments
 				// it put the item in the id slot and appended undefined
 				this.users = LibraryCommonUtility.updateArrayByObject(this.users ?? [], response.results);
-				this.$logger.debug('store.admin.users', 'updateAdminUser', 'items.c', this.users, correlationId);
+				this.$logger.debug('store.admin.users', 'updateAdminUser', 'count', this.users.length, correlationId);
 			}
 			return response;
 		}
