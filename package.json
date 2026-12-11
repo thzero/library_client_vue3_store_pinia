@@ -1,11 +1,11 @@
 {
   "name": "@thzero/library_client_vue3_store_pinia",
   "type": "module",
-  "version": "0.19.12",
+  "version": "0.19.13",
   "version_major": 0,
   "version_minor": 19,
-  "version_patch": 12,
-  "version_date": "12/05/2026",
+  "version_patch": 13,
+  "version_date": "12/11/2026",
   "description": "An opinionated library for vue3 with pinia store for the library_client_vue3 using the https://prazdevs.github.io/pinia-plugin-persistedstate library.",
   "author": "thZero",
   "author_url": "https://www.thzero.com",
@@ -40,7 +40,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/eslint-plugin": "^1.6.28",
     "eslint": "^10",
-    "jsdom": "^31.0.1",
+    "jsdom": "^31.2.0",
     "vitest": "^5.1.2"
   }
 }
