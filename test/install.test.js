@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { install, TestStore } from './helpers';
+import { install, TestStore } from './helpers.js';
 
 describe('install', () => {
 	it('works for a store that does not override _initModules', async () => {
