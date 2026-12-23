@@ -1,13 +1,13 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import LibraryClientConstants from '@thzero/library_client/constants';
-import LibraryClientUtility from '@thzero/library_client/utility/index';
+import LibraryClientConstants from '@thzero/library_client/constants.js';
+import LibraryClientUtility from '@thzero/library_client/utility/index.js';
 
-import BaseStore from '../store/index';
-import adminNews from '../store/admin/news/index';
-import adminUsers from '../store/admin/users/index';
+import BaseStore from '../store/index.js';
+import adminNews from '../store/admin/news/index.js';
+import adminUsers from '../store/admin/users/index.js';
 
-import { install, TestStore } from './helpers';
+import { install, TestStore } from './helpers.js';
 
 class TestStoreWithAdmin extends TestStore {
 	_initModules(addModule) {

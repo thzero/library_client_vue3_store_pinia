@@ -1,6 +1,6 @@
-import LibraryClientUtility from '@thzero/library_client/utility/index';
+import LibraryClientUtility from '@thzero/library_client/utility/index.js';
 
-import Service from '@thzero/library_client/service/index';
+import Service from '@thzero/library_client/service/index.js';
 
 class PiniaStoreService extends Service {
 	get dispatcher() {

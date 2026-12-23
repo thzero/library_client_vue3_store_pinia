@@ -1,9 +1,9 @@
-import LibraryClientConstants from '@thzero/library_client/constants';
+import LibraryClientConstants from '@thzero/library_client/constants.js';
 
-import LibraryClientUtility from '@thzero/library_client/utility/index';
-import LibraryClientVueUtility from '@thzero/library_client_vue3/utility';
+import LibraryClientUtility from '@thzero/library_client/utility/index.js';
+import LibraryClientVueUtility from '@thzero/library_client_vue3/utility/index.js';
 
-import Response from '@thzero/library_common/response';
+import Response from '@thzero/library_common/response/index.js';
 
 const store = {
 	state: () => ({

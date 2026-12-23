@@ -1,20 +1,20 @@
 import { createPinia, defineStore } from 'pinia';
 import piniaPluginPersistedState from 'pinia-plugin-persistedstate';
 
-import LibraryClientConstants from '@thzero/library_client/constants';
+import LibraryClientConstants from '@thzero/library_client/constants.js';
 
-import LibraryClientUtility from '@thzero/library_client/utility/index';
-import LibraryCommonUtility from '@thzero/library_common/utility/index';
+import LibraryClientUtility from '@thzero/library_client/utility/index.js';
+import LibraryCommonUtility from '@thzero/library_common/utility/index.js';
 
-import Response from '@thzero/library_common/response';
+import Response from '@thzero/library_common/response/index.js';
 
-import NotImplementedError from '@thzero/library_common/errors/notImplemented';
+import NotImplementedError from '@thzero/library_common/errors/notImplemented.js';
 
 // import adminNews from './admin/news/pinia';
 // import adminUsers from './admin/users/pinia';
 
-import news from './news';
-import user from './user';
+import news from './news/index.js';
+import user from './user/index.js';
 
 const versionFetched = new Set();
 
